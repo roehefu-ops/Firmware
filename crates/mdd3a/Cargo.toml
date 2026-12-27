@@ -1,0 +1,8 @@
+[package]
+name = "motor-driver"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+motor-traits = { path = "../motor-traits" }
+embedded-hal = "1.0.0"
