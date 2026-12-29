@@ -45,6 +45,7 @@ embedded-io-async = "0.7.0"
 critical-section = "1.2.0"
 static_cell = "2.1.1"
 heapless = "0.9.4"
+crash-report = { path = "../crates/crash-report" }
 
 # Serialization / Protocol
 deku = { version = "0.21.0", default-features = false, features = [
