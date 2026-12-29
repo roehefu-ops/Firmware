@@ -32,17 +32,23 @@ async fn main(spawner: Spawner) -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
-    // ネイティブUSB(USB JTAG/serial側のポート)にログを出す
-    esp_log::init_usb!(peripherals);
-
     // 内部RAMのヒープ(Wi-Fi用)とPSRAMのヒープ
     esp_alloc::heap_allocator!(size: 72 * 1024);
-    // R8モジュールのPSRAMはOctal接続
-    let psram_config = esp_hal::psram::PsramConfig {
-        mode: esp_hal::psram::PsramMode::OctalSpi,
-        ..Default::default()
-    };
-    esp_alloc::psram_allocator!(peripherals.PSRAM, esp_hal::psram, psram_config);
+
+    // R8モジュールのPSRAMはOctal接続。
+    // 2引数版はデフォルト設定になるため、Octalを明示する3引数版を使う。
+    // PSRAM初期化は割り込み/RTOSの開始より前に行う。
+    esp_alloc::psram_allocator!(
+        peripherals.PSRAM,
+        esp_hal::psram,
+        esp_hal::psram::PsramConfig {
+            mode: esp_hal::psram::PsramMode::OctalSpi,
+            ..Default::default()
+        }
+    );
+
+    // ネイティブUSB(USB JTAG/serial側のポート)にログを出す
+    esp_log::init_usb!(peripherals);
 
     let timg0 = TimerGroup::new(peripherals.TIMG0);
     esp_rtos::start(timg0.timer0);

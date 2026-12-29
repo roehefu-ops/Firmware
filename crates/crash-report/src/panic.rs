@@ -30,8 +30,18 @@ pub(crate) fn clear() {
     unsafe { ptr::write_volatile(&raw mut SAVED_MAGIC, 0) }
 }
 
+#[cfg(feature = "safe-stop")]
+unsafe extern "Rust" {
+    // アプリ側で定義する。パニック中でも停止処理が完了し、panicしないこと。
+    safe fn crash_safe_stop();
+}
+
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
+    // モーターなどの出力を安全な状態にするアプリ側フック
+    #[cfg(feature = "safe-stop")]
+    crash_safe_stop();
+
     let mut msg = Message::new();
     let _ = write!(msg, "{info}");
 
