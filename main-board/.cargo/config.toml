@@ -2,13 +2,14 @@
 runner = "espflash flash --monitor --chip esp32s3"
 
 [env]
+ESP_LOG = "info"
 
 [build]
-rustflags = [
-  "-C", "link-arg=-nostartfiles",
-]
-
 target = "xtensa-esp32s3-none-elf"
+rustflags = [
+    "-C", "link-arg=-nostartfiles",
+    "-C", "link-arg=-Tlinkall.x",
+]
 
 [unstable]
 build-std = ["alloc", "core"]
