@@ -5,7 +5,7 @@ ESP32-S3 firmware project using Rust and [ESP-HAL](https://github.com/esp-rs/esp
 ## Development environment
 
 A Nix flake and direnv configuration is provided for a reproducible development
-shell. GitHub Codespaces is also configured to install Nix automatically.
+shell. GitHub Codespaces installs Nix, direnv, and nix-direnv automatically.
 See [DEVELOPMENT.md](./DEVELOPMENT.md) for setup instructions.
 
 Quick start (local, with Nix flakes, direnv, and nix-direnv installed):
