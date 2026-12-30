@@ -4,19 +4,33 @@ This repository provides a Nix flake dev shell for the ESP32-S3 firmware.
 It is intended for contributors using Nix with direnv (including NixOS) and
 GitHub Codespaces.
 
-## Requirements
+## Requirements (local)
 
 - Nix with flakes enabled
 - direnv
-- nix-direnv (recommended, enables efficient flake environment reloads)
+- nix-direnv
 
 On NixOS, enable Nix flakes, direnv, and nix-direnv in your system or
-Home Manager configuration.
+Home Manager configuration. The shell hook must be enabled for the shell
+you use (for example, `programs.direnv.enable = true` in Home Manager).
 
-GitHub Codespaces uses the repository's `.devcontainer/devcontainer.json`.
-It installs Nix and enables the `nix-command` and `flakes` experimental
-features. The initial Codespace setup evaluates the development shell once;
-run `nix develop` in a terminal to enter it.
+## GitHub Codespaces
+
+The repository's `.devcontainer/devcontainer.json` configures the official
+Nix Dev Container Feature to install:
+
+- Nix with `nix-command` and `flakes` enabled
+- direnv
+- nix-direnv
+
+During Codespace creation, `postCreateCommand` configures nix-direnv's
+`direnvrc`, adds the Bash direnv hook, allows this repository's `.envrc`,
+and evaluates the flake dev shell once. The VS Code `mkhl.direnv` extension
+is also installed so the editor can use the activated environment.
+
+Open a **new terminal** after the Codespace is created. The repository's
+`.envrc` then activates the flake environment automatically when you enter
+the repository. You can also run `direnv status` to check activation.
 
 ## First-time setup (local)
 
