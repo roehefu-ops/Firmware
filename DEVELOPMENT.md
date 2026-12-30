@@ -1,7 +1,8 @@
 # Firmware development environment
 
 This repository provides a Nix flake dev shell for the ESP32-S3 firmware.
-It is intended for contributors using Nix with direnv (including NixOS).
+It is intended for contributors using Nix with direnv (including NixOS) and
+GitHub Codespaces.
 
 ## Requirements
 
@@ -9,11 +10,15 @@ It is intended for contributors using Nix with direnv (including NixOS).
 - direnv
 - nix-direnv (recommended, enables efficient flake environment reloads)
 
-Install or enable direnv and nix-direnv using your operating system's package
-manager. On NixOS, you can enable them in your system or Home Manager
-configuration.
+On NixOS, enable Nix flakes, direnv, and nix-direnv in your system or
+Home Manager configuration.
 
-## First-time setup
+GitHub Codespaces uses the repository's `.devcontainer/devcontainer.json`.
+It installs Nix and enables the `nix-command` and `flakes` experimental
+features. The initial Codespace setup evaluates the development shell once;
+run `nix develop` in a terminal to enter it.
+
+## First-time setup (local)
 
 From the repository root:
 
@@ -21,15 +26,16 @@ From the repository root:
 direnv allow
 ```
 
-The `.envrc` loads the default flake dev shell. On the first entry, install
-Espressif's Xtensa Rust toolchain:
+The `.envrc` loads the default flake dev shell. On first entry, the shell
+uses Cargo Binstall to install the ESP CLI tools:
 
-```sh
-espup install
-```
+- `espflash`
+- `esp-generate`
+- `espup`
 
-Then leave and re-enter the repository (or reload direnv). The shell loads
-`~/export-esp.sh` automatically when it exists.
+The tools are managed by Cargo, not Nix, matching the setup in my-NixOS.
+The shell then runs `espup install` when `~/export-esp.sh` does not exist,
+and sources that file automatically on entry.
 
 ## Useful commands
 
