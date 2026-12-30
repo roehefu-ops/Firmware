@@ -16,6 +16,9 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
+              direnv
+              nix-direnv
+              nix
               rustup
               cargo
               rustc
@@ -37,19 +40,13 @@
 
             shellHook = ''
               export PATH="$HOME/.cargo/bin:$PATH"
-
-              # Keep ESP CLI tools managed by Cargo, matching the my-NixOS setup.
               cargo binstall --no-confirm --locked espflash esp-generate espup
-
-              # espup installs the Xtensa toolchain into the user's Rust directory.
               if [ ! -f "$HOME/export-esp.sh" ]; then
                 espup install
               fi
-
               if [ -f "$HOME/export-esp.sh" ]; then
                 source "$HOME/export-esp.sh"
               fi
-
               echo "Firmware dev shell ready (ESP32-S3 / ESP-HAL)"
             '';
           };

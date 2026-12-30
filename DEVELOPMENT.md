@@ -7,16 +7,34 @@ GitHub Codespaces.
 ## Requirements
 
 - Nix with flakes enabled
-- direnv
-- nix-direnv (recommended, enables efficient flake environment reloads)
+- direnv and nix-direnv available in the login shell
 
-On NixOS, enable Nix flakes, direnv, and nix-direnv in your system or
-Home Manager configuration.
+The flake also includes direnv, nix-direnv, and nix in the development
+shell, but these cannot bootstrap automatic activation: direnv must already be
+installed and its shell hook enabled before entering the flake.
 
-GitHub Codespaces uses the repository's `.devcontainer/devcontainer.json`.
-It installs Nix and enables the `nix-command` and `flakes` experimental
-features. The initial Codespace setup evaluates the development shell once;
-run `nix develop` in a terminal to enter it.
+On NixOS, enable the integration in the system or Home Manager configuration:
+
+```nix
+programs.direnv = {
+  enable = true;
+  nix-direnv.enable = true;
+};
+```
+
+For Nushell, configure the direnv hook according to the direnv Nushell integration
+and ensure `direnv export nu` runs before each prompt.
+
+## GitHub Codespaces
+
+The repository `.devcontainer/devcontainer.json` installs Nix and enables
+the `nix-command` and `flakes` experimental features. In the Codespace
+terminal, install direnv and nix-direnv if they are not already available,
+enable the hook for your shell, then run:
+
+```sh
+direnv allow
+```
 
 ## First-time setup (local)
 
@@ -27,13 +45,8 @@ direnv allow
 ```
 
 The `.envrc` loads the default flake dev shell. On first entry, the shell
-uses Cargo Binstall to install the ESP CLI tools:
-
-- `espflash`
-- `esp-generate`
-- `espup`
-
-The tools are managed by Cargo, not Nix, matching the setup in my-NixOS.
+uses Cargo Binstall to install `espflash`, `esp-generate`, and `espup`.
+The tools are managed by Cargo, matching the setup in my-NixOS.
 The shell then runs `espup install` when `~/export-esp.sh` does not exist,
 and sources that file automatically on entry.
 
@@ -47,9 +60,8 @@ cargo check
 cargo build --release
 ```
 
-The board's Cargo configuration selects
-`xtensa-esp32s3-none-elf` and configures `espflash` as its runner. Connect
-the ESP32-S3 board and use the configured runner with:
+The board Cargo configuration selects `xtensa-esp32s3-none-elf` and
+configures `espflash` as its runner. Connect the ESP32-S3 board and use:
 
 ```sh
 cargo run
