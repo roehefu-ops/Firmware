@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { self, nixpkgs }:
+  outputs = { nixpkgs, ... }:
     let
       systems = [ "x86_64-linux" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
@@ -20,9 +20,6 @@
               cargo
               rustc
               cargo-binstall
-              espup
-              espflash
-              esp-generate
               probe-rs-tools
               pkg-config
               openssl
@@ -36,15 +33,21 @@
               git
             ];
 
+            LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
+
             shellHook = ''
-              # espup installs Espressif's Xtensa toolchain outside the Nix store.
+              export PATH="$HOME/.cargo/bin:$PATH"
+
+              # Keep ESP CLI tools managed by Cargo, matching the my-NixOS setup.
+              cargo binstall --no-confirm --locked espflash esp-generate espup
+
+              # espup installs the Xtensa toolchain into the user's Rust directory.
+              if [ ! -f "$HOME/export-esp.sh" ]; then
+                espup install
+              fi
+
               if [ -f "$HOME/export-esp.sh" ]; then
                 source "$HOME/export-esp.sh"
-                echo "ESP Rust toolchain loaded from ~/export-esp.sh"
-              else
-                echo "ESP toolchain is not installed yet."
-                echo "Run: espup install"
-                echo "Then re-enter this shell; ~/export-esp.sh will be loaded automatically."
               fi
 
               echo "Firmware dev shell ready (ESP32-S3 / ESP-HAL)"
